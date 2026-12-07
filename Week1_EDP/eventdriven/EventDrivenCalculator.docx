@@ -1,0 +1,58 @@
+**1. Can the user click buttons in any order?**
+**Yes.** All 16 buttons are active on the GUI simultaneously, so the user is free to click numbers, operators (`+`, `-`, `*`, `/`), equals (`=`), or clear (`C`) in whatever sequence they choose. There are no disabled buttons or forced step-by-step prompts blocking out-of-order clicks. (Note: While any click order is allowed without crashing—except clicking an operator or `=` right after `"Error"`—clicking `=` before selecting an operator simply hits the `default: return;` branch and does nothing).
+
+---
+
+**2. What happens if the user makes a mistake?**
+The program recovers gracefully without crashing or exiting:
+
+* **Wrong digit or wrong operator entered:** The user can click the **`C` (Clear)** button at any time to reset `display` to `"0"`, `firstOperand` to `0`, `operator` to `""`, and `startNewNumber` to `true`. If they simply clicked the wrong operator, clicking a different operator button immediately overwrites `operator` with the new choice.
+
+
+* **Division by zero:** Instead of terminating the application, the `=` handler catches `secondOperand == 0`, displays `"Error"` in the text field, sets `startNewNumber = true`, and returns control to the user so they can click a new number or `C` to continue.
+
+
+* **Clicking `=` with no operator selected:** The `switch (operator)` statement hits `default: return;` and safely ignores the click.
+
+
+
+---
+
+**3. Can the user calculate again without restarting?**
+**Yes.** Because the Swing GUI stays open on the Event Dispatch Thread until the user manually closes the window (`JFrame.EXIT_ON_CLOSE`), the user can perform unlimited consecutive calculations:
+
+* After pressing `=`, `startNewNumber` is set to `true`.
+
+
+* Clicking a new digit starts a fresh calculation by replacing the previous result on the display, or clicking an operator uses the displayed result as `firstOperand` for a chained calculation.
+
+
+
+---
+
+**4. Who controls the flow — the user or the program?**
+**The user controls the flow.** Unlike the procedural console version, this **event-driven** architecture initializes the interface and then sits idle waiting for user actions (button clicks). Each user click generates an `ActionEvent` that triggers the corresponding listener callback, meaning the user's actions dictate which code executes and when.
+
+---
+
+**5. How many event handlers are in this program?**
+Depending on whether you count **distinct handler definitions in the source code** or **runtime listener instances attached to buttons**, there are two ways to answer this (both are worth noting for an assignment):
+
+* **4 distinct event handler definitions (types):** In the source code, `btn.addActionListener(...)` is written in **4** helper methods:
+
+
+1. `createNumberButton` (handles digits `0`–`9`)
+
+
+2. `createOperatorButton` (handles `/`, `*`, `-`, `+`)
+
+
+3. `createEqualsButton` (handles `=`)
+
+
+4. `createClearButton` (handles `C`)
+
+
+
+
+* **16 active `ActionListener` instances at runtime:** Because each helper method creates a new lambda `ActionListener` every time it is called, one listener instance is registered for each of the **16 buttons** on the `4 × 4` grid (10 number handlers + 4 operator handlers + 1 equals handler + 1 clear handler).

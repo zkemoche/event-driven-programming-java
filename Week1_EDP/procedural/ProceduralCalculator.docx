@@ -1,0 +1,44 @@
+**1. Exact Order of Steps in the Program**
+
+1. **Initialize and Greet:** Creates a `Scanner` object to read keyboard input and prints the header `"=== Procedural Calculator ==="` followed by a blank line.
+
+
+2. **Input First Number:** Prompts `"Enter first number: "` and reads a `double` value into `num1`.
+
+
+3. **Input Operator:** Prompts `"Enter operator (+, -, *, /): "` and reads a `String` token into `operator`.
+
+
+4. **Input Second Number:** Prompts `"Enter second number: "` and reads a `double` value into `num2`.
+
+
+5. **Evaluate and Calculate:** Uses a `switch` statement to check `operator` and perform the corresponding math (`+`, `-`, `*`, or `/` with a check to prevent division by zero).
+
+
+6. **Display Result and Exit:** Prints the formatted equation and `result`, closes the `scanner`, and terminates the `main` method.
+
+
+
+**2. What happens if the user enters the wrong input at step 2?**
+
+* **The program still proceeds to Step 3 first.** Because `scanner.next()` accepts any non-whitespace text string without validating it immediately, the program does not catch the mistake right away. It will still ask the user to enter the second number (`num2`).
+
+
+* **It fails and terminates at Step 4.** Once the user enters `num2`, the `switch` statement evaluates the invalid `operator`, hits the `default:` block, prints `"Invalid operator"`, closes the `scanner`, and immediately exits the program via `return;`. (Note: If the user enters a non-numeric string at Step 1 or Step 3 instead, `nextDouble()` will immediately crash the program with an `InputMismatchException`).
+
+
+
+---
+
+**3. Can the user calculate again without restarting the program?**
+**No.** The code runs sequentially from top to bottom inside `main()` with no looping constructs (`while`, `do-while`, or `for`). Once a calculation finishes—or once an error triggers a `return;` statement—`scanner.close()` executes and the program terminates completely.
+
+---
+
+**4. Who controls the flow of this program — the user or the program?**
+**The program controls the flow.** This is a classic **procedural (top-down)** design:
+
+* The code dictates a rigid, predetermined sequence of prompts (`num1` $\rightarrow$ `operator` $\rightarrow$ `num2` $\rightarrow$ `result`).
+
+
+* The user cannot choose the order of operations, navigate menus, cancel mid-way, or trigger actions asynchronously (unlike an **event-driven** GUI program where the user clicks buttons in any order they want). The user simply pauses execution at each `scanner` call until they supply the exact data type the program demands next.
